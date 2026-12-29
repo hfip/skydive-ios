@@ -305,8 +305,8 @@ final class MuseBLEPeripheral: NSObject, ObservableObject {
 extension MuseBLEPeripheral: CBPeripheralManagerDelegate {
     nonisolated func peripheralManagerDidUpdateState(_ peripheral: CBPeripheralManager) {
         let state = peripheral.state
-        Task { @MainActor [weak self] in
-            guard let self, self.manager === peripheral else { return }
+        MainActor.assumeIsolated {
+            guard self.manager === peripheral else { return }
             switch state {
             case .poweredOn:
                 peripheral.removeAllServices()
@@ -340,8 +340,8 @@ extension MuseBLEPeripheral: CBPeripheralManagerDelegate {
 
     nonisolated func peripheralManager(_ peripheral: CBPeripheralManager, didAdd service: CBService, error: Error?) {
         let errText = error?.localizedDescription
-        Task { @MainActor [weak self] in
-            guard let self, self.manager === peripheral else { return }
+        MainActor.assumeIsolated {
+            guard self.manager === peripheral else { return }
             if let errText {
                 self.phase = .failed(errText)
                 return
@@ -355,8 +355,8 @@ extension MuseBLEPeripheral: CBPeripheralManagerDelegate {
 
     nonisolated func peripheralManagerDidStartAdvertising(_ peripheral: CBPeripheralManager, error: Error?) {
         let errText = error?.localizedDescription
-        Task { @MainActor [weak self] in
-            guard let self, self.manager === peripheral else { return }
+        MainActor.assumeIsolated {
+            guard self.manager === peripheral else { return }
             if let errText {
                 self.phase = .failed(errText)
                 return
@@ -371,8 +371,8 @@ extension MuseBLEPeripheral: CBPeripheralManagerDelegate {
     }
 
     nonisolated func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didSubscribeTo characteristic: CBCharacteristic) {
-        Task { @MainActor [weak self] in
-            guard let self, self.manager === peripheral else { return }
+        MainActor.assumeIsolated {
+            guard self.manager === peripheral else { return }
             if let existing = self.subscribedCentral, existing.identifier != central.identifier { return }
             self.didEverSubscribe = true
             self.showRecoveryHint = false
@@ -384,8 +384,8 @@ extension MuseBLEPeripheral: CBPeripheralManagerDelegate {
     }
 
     nonisolated func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didUnsubscribeFrom characteristic: CBCharacteristic) {
-        Task { @MainActor [weak self] in
-            guard let self, self.manager === peripheral else { return }
+        MainActor.assumeIsolated {
+            guard self.manager === peripheral else { return }
             guard self.subscribedCentral?.identifier == central.identifier else { return }
             self.connectionGeneration &+= 1
             self.subscribedCentral = nil
@@ -403,8 +403,8 @@ extension MuseBLEPeripheral: CBPeripheralManagerDelegate {
     }
 
     nonisolated func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveRead request: CBATTRequest) {
-        Task { @MainActor [weak self] in
-            guard let self, self.manager === peripheral else { return }
+        MainActor.assumeIsolated {
+            guard self.manager === peripheral else { return }
             guard request.characteristic.uuid == self.txUUID else {
                 peripheral.respond(to: request, withResult: .readNotPermitted)
                 return
@@ -423,8 +423,8 @@ extension MuseBLEPeripheral: CBPeripheralManagerDelegate {
     }
 
     nonisolated func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveWrite requests: [CBATTRequest]) {
-        Task { @MainActor [weak self] in
-            guard let self, self.manager === peripheral, !requests.isEmpty else { return }
+        MainActor.assumeIsolated {
+            guard self.manager === peripheral, !requests.isEmpty else { return }
             guard let sub = self.subscribedCentral else {
                 peripheral.respond(to: requests[0], withResult: .insufficientAuthorization)
                 return
@@ -458,8 +458,8 @@ extension MuseBLEPeripheral: CBPeripheralManagerDelegate {
     }
 
     nonisolated func peripheralManagerIsReady(toUpdateSubscribers peripheral: CBPeripheralManager) {
-        Task { @MainActor [weak self] in
-            guard let self, self.manager === peripheral else { return }
+        MainActor.assumeIsolated {
+            guard self.manager === peripheral else { return }
             self.drainTX()
         }
     }
