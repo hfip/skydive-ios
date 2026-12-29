@@ -43,3 +43,24 @@ The Skydive icon, mark, and visual references are from Skydive bundled with
 the ChatGPT macOS app. The app and README use those assets for this personal
 build. The repository's code license does not grant rights to third-party
 artwork or trademarks.
+
+## MuseDive / Muse Gadget SDK
+
+Optional Muse support adapts protocol code from MuseDive for iPhone
+(https://github.com/notef-neighbor/musedive-iphone), copyright 2026 notef,
+Apache-2.0. MuseDive includes software translated from the Muse Gadget SDK
+(https://github.com/facebookincubator/muse-gadget-sdk, commit 6a1630e),
+Copyright (c) Meta Platforms, Inc. and affiliates, Apache-2.0.
+
+Adapted files live in `Examples/CellUseDemo/Muse/` (`MuseNoise.swift`,
+`MusePairing.swift`, `MuseBridge.swift`, `MuseBridge+Voice.swift`,
+`MuseBridge+CallProbe.swift`, `MuseBLEPeripheral.swift`, `MuseVoice.swift`,
+`MuseCallProbe.swift`). They keep the upstream copyright headers.
+
+MuseDive also contains MIT-licensed screen-capture code derived from
+ESP32 iPhone Agent (https://github.com/onehumanbeing/esp32-iphone-agent).
+Skydive does **not** incorporate that ScreenCaptureKit path; screenshots
+come from Skydive's existing paired session.
+
+Muse SDK use is personal and non-commercial. No SDK token is stored in
+this repository. This project is not endorsed by Meta.

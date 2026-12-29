@@ -9,9 +9,11 @@
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>0.30.0</string>
   <key>CFBundleVersion</key><string>76</string>
-  <key>UIBackgroundModes</key><array><string>audio</string><string>processing</string></array>
+  <key>UIBackgroundModes</key><array><string>audio</string><string>processing</string><string>bluetooth-peripheral</string></array>
   <key>BGTaskSchedulerPermittedIdentifiers</key><array><string>$(PRODUCT_BUNDLE_IDENTIFIER).probe.*</string></array>
-  <key>NSMicrophoneUsageDescription</key><string>Share your voice with OpenAI during a live session.</string>
+  <key>NSMicrophoneUsageDescription</key><string>Share your voice with OpenAI during a live session, or with Muse when Muse is the selected assistant.</string>
+  <key>NSBluetoothAlwaysUsageDescription</key><string>Skydive advertises as MG-ios so the Muse app on a second phone can pair this iPhone once.</string>
+  <key>NSBluetoothPeripheralUsageDescription</key><string>Skydive advertises as MG-ios so the Muse app on a second phone can pair this iPhone once.</string>
   <key>NSLocalNetworkUsageDescription</key><string>Skydive uses the local network to find and pair with this iPhone so you can control it by voice.</string>
   <key>NSBonjourServices</key><array>
     <string>_remotepairing-pairable-host._tcp</string>

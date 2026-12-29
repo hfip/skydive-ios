@@ -75,6 +75,8 @@ The [build script](Scripts/build-macos.sh) fetches the pinned dependencies, buil
 
 If you only have an iPhone, download the unsigned IPA from the [nightly GitHub prerelease](https://github.com/hfip/skydive-ios/releases/tag/nightly) and re-sign it on device. See [unsigned IPA](Docs/unsigned-ipa.md).
 
+To build on a Mac, sign with Feather, and optionally pair Muse, follow [BUILD-AND-TEST.md](BUILD-AND-TEST.md). ChatGPT stays the default assistant; Muse is optional in Settings.
+
 ## Opening apps
 
 Try “Open Spotify”, “Open Clock” or “Open Apple Maps”. Skydive keeps one app-service connection per paired session and handles launches alongside screenshot capture. It doesn’t terminate running apps or pass arguments. If the app service is unavailable, Skydive can still use Home or Search. Check the destination since a successful request doesn’t guarantee the app came to the front.
