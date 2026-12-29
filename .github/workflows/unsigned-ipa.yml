@@ -6,14 +6,9 @@ on:
         description: Placeholder bundle ID baked into the unsigned IPA
         required: false
         default: com.example.skydive
-  push:
-    branches:
-      - main
 permissions:
   contents: write
 concurrency:
-  # One hosted Mac at a time. Concurrent xcode-27 requests are often cancelled
-  # before a runner is acquired during GitHub macOS capacity shortages.
   group: unsigned-ipa
   cancel-in-progress: false
 jobs:
