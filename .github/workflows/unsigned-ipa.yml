@@ -9,7 +9,6 @@ on:
   push:
     branches:
       - main
-      - cursor/unsigned-ipa-aab9
 permissions:
   contents: write
 concurrency:

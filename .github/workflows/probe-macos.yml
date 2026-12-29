@@ -1,0 +1,26 @@
+name: Probe macOS runners
+on:
+  push:
+    branches:
+      - cursor/unsigned-ipa-aab9
+    paths:
+      - .github/workflows/probe-macos.yml
+permissions:
+  contents: read
+jobs:
+  macos-26:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - run: |
+          uname -a
+          xcodebuild -version
+          echo "acquired macos-26"
+  macos-26-intel:
+    runs-on: macos-26-intel
+    timeout-minutes: 10
+    steps:
+      - run: |
+          uname -a
+          xcodebuild -version
+          echo "acquired macos-26-intel"
