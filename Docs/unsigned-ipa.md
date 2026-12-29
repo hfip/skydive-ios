@@ -23,10 +23,11 @@ The same files are attached to the workflow artifact `skydive-unsigned-ipa`.
 Safari on iPhone can download GitHub Release assets directly.
 
 The default placeholder bundle ID is `com.example.skydive`. Extensions use
-`com.example.skydive.tunnel` and `com.example.skydive.activity`. Trigger
-**Unsigned IPA** from the Actions tab to override the bundle ID. If you change
-the ID in the signing tool, keep the host and both extensions on the same
-prefix: the app looks up its tunnel as `<host bundle id>.tunnel`.
+`com.example.skydive.tunnel` and `com.example.skydive.activity`. Start
+**Unsigned IPA** from the Actions tab (`workflow_dispatch`) to build and, if
+needed, override the bundle ID. If you change the ID in the signing tool, keep
+the host and both extensions on the same prefix: the app looks up its tunnel as
+`<host bundle id>.tunnel`.
 
 ## Sign on the iPhone
 
