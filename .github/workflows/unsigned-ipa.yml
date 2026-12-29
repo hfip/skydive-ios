@@ -10,12 +10,13 @@ on:
     branches:
       - main
       - cursor/unsigned-ipa-aab9
-  pull_request:
 permissions:
   contents: write
 concurrency:
-  group: unsigned-ipa-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  # One hosted Mac at a time. Concurrent xcode-27 requests are often cancelled
+  # before a runner is acquired during GitHub macOS capacity shortages.
+  group: unsigned-ipa
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: xcode-27
