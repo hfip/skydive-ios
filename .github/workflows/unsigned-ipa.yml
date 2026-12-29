@@ -1,0 +1,98 @@
+name: Unsigned IPA
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: Placeholder bundle ID baked into the unsigned IPA
+        required: false
+        default: com.example.skydive
+permissions:
+  contents: write
+concurrency:
+  group: unsigned-ipa
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show runner toolchain
+        run: |
+          uname -a
+          sysctl -n hw.memsize hw.ncpu
+          xcodebuild -version
+          xcode-select -p
+          rustup --version || true
+          cargo --version || true
+      - name: Prepare build tools
+        run: |
+          brew install xcodegen ripgrep
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup-init.sh
+            sh /tmp/rustup-init.sh -y --profile minimal --no-modify-path
+          fi
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Build unsigned Release IPA
+        env:
+          PROBE_BUNDLE_ID: ${{ github.event.inputs.bundle_id || 'com.example.skydive' }}
+          CONFIGURATION: Release
+          CARGO_BUILD_JOBS: "2"
+          CI_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash Scripts/build-unsigned-ipa.sh
+      - name: Upload unsigned IPA and entitlements
+        uses: actions/upload-artifact@v4
+        with:
+          name: skydive-unsigned-ipa
+          path: |
+            .build/unsigned-ipa/skydive-unsigned.ipa
+            .build/unsigned-ipa/Host.entitlements
+            .build/unsigned-ipa/Tunnel.entitlements
+            .build/unsigned-ipa/SHA256SUMS
+            .build/unsigned-ipa/build-info.json
+            .build/unsigned-ipa/SIGNING.txt
+          if-no-files-found: error
+      - name: Publish GitHub prerelease
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE_ID: ${{ github.event.inputs.bundle_id || 'com.example.skydive' }}
+        run: |
+          set -euo pipefail
+          TAG="unsigned-ipa-${GITHUB_RUN_NUMBER}"
+          NOTES_FILE="$(mktemp)"
+          {
+            echo "Unsigned Skydive IPA for on-device signing (Feather / Esign)."
+            echo
+            echo "- Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "- Commit: ${GITHUB_SHA}"
+            echo "- Bundle ID: ${BUNDLE_ID}"
+            echo "- This IPA is not signed and cannot be installed until you re-sign it."
+            echo "- Download Host.entitlements and Tunnel.entitlements with the IPA. Both need packet-tunnel-provider."
+            echo "- No Apple team ID is baked in."
+            echo
+            echo "See Docs/unsigned-ipa.md in this repository."
+          } > "$NOTES_FILE"
+          ASSETS=(
+            .build/unsigned-ipa/skydive-unsigned.ipa
+            .build/unsigned-ipa/Host.entitlements
+            .build/unsigned-ipa/Tunnel.entitlements
+            .build/unsigned-ipa/SHA256SUMS
+            .build/unsigned-ipa/build-info.json
+            .build/unsigned-ipa/SIGNING.txt
+          )
+          gh release create "$TAG" "${ASSETS[@]}" \
+            --title "Unsigned IPA ${TAG}" \
+            --notes-file "$NOTES_FILE" \
+            --prerelease \
+            --target "$GITHUB_SHA"
+          if gh release view nightly >/dev/null 2>&1; then
+            gh release upload nightly "${ASSETS[@]}" --clobber
+            gh release edit nightly --title "Unsigned IPA nightly" --notes-file "$NOTES_FILE" --prerelease
+          else
+            gh release create nightly "${ASSETS[@]}" \
+              --title "Unsigned IPA nightly" \
+              --notes-file "$NOTES_FILE" \
+              --prerelease \
+              --target "$GITHUB_SHA"
+          fi
