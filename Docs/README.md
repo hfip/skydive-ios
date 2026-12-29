@@ -7,6 +7,7 @@ tunnel that developers can embed in their own apps.
 ## Start here
 
 - [iPhone demo setup](setup.md): signing, Developer Mode, pairing and connection.
+- [Unsigned IPA](unsigned-ipa.md): download a GitHub Actions build and re-sign it on the iPhone.
 - [Run the demos](demo.md): swipe in Settings, type in Notes and use Calculator.
 - [Frequently asked questions](faq.md): architecture, models and app packaging.
 

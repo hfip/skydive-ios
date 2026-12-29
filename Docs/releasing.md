@@ -5,8 +5,9 @@ There is no npm/PyPI upload: this is a Swift library, not a JavaScript/Python wr
 The first version is `0.1.0-alpha.1`; prerelease APIs may change.
 
 1. Run `swift test`, the Linux core suite and bootstrap integrity tests.
-2. Run the manual **Validate cell-use** workflow. Require a passing iPhone build
-   and the supported Apple integration suites before attaching its unsigned IPA.
+2. Run the **Unsigned IPA** workflow (or the manual **Validate cell-use** iOS
+   job). Require a passing iPhone build and the supported Apple integration
+   suites before attaching its unsigned IPA.
 3. Confirm the artifact bundle/version, arm64 device executable and required
    license files. Never upload a personalized/signed archive, provisioning profile,
    pairing record or developer image.

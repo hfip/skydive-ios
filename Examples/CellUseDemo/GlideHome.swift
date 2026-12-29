@@ -19,6 +19,9 @@ struct GlideHome: View {
     @State private var model = ProbeModel()
     @State private var account = GlideAccount()
     @State private var live = GlideLive()
+    @State private var muse = MuseSession()
+    @AppStorage("skydive.brain") private var brain = "chatgpt"
+    private var usingMuse: Bool { brain == "muse" }
     @AppStorage("glide.connectedOnce") private var returning = false
     @State private var reconnect: Task<Void,Never>?
     private var canStart: Bool { returning || model.phoneReady }
@@ -42,6 +45,11 @@ struct GlideHome: View {
     private let blue = Color(red:0.14,green:0.35,blue:0.88)
     private var title: String {
         if reconnect != nil { return "Getting ready…" }
+        if usingMuse {
+            if muse.active { return muse.connected ? "Muse is listening" : "Connecting Muse…" }
+            if !muse.paired { return "Pair Muse" }
+            return canStart ? "Ready to dive?" : "Connect this iPhone"
+        }
         if live.connected {
             if let issue = live.issue { return issue.title }
             if live.paused { return "Paused" }
@@ -64,6 +72,11 @@ struct GlideHome: View {
     private var subtitle: String {
         if reconnect != nil { return "Keep your iPhone upright while Skydive connects." }
         if let issue = live.issue { return issue.hint }
+        if usingMuse {
+            if muse.active { return muse.message }
+            if !muse.paired { return "Open Settings, choose Muse, and pair with a second phone." }
+            return canStart ? "Starting a Muse session lets Muse see this iPhone and send tap, type, and open commands." : "Set up screen sharing and touch control."
+        }
         if live.active { return live.quietInput || live.paused ? live.message : live.note?.text ?? live.message }
         if account.busy {
             if account.code.isEmpty { return "Finish signing in with OpenAI." }
@@ -74,6 +87,11 @@ struct GlideHome: View {
     }
     private var actionTitle: String {
         if reconnect != nil { return "Cancel" }
+        if usingMuse {
+            if muse.active { return "Stop session" }
+            if !muse.paired { return "Set up Muse" }
+            return canStart ? "Start session" : "Set up phone control"
+        }
         if live.active { return "Stop session" }
         if account.busy { return "Cancel sign-in" }
         if !account.signedIn { return "Connect ChatGPT" }
@@ -94,10 +112,26 @@ struct GlideHome: View {
     }
 
     private func beginSharing() {
+        if usingMuse {
+            if !muse.paired { settings = true }
+            else if !canStart { setup = true }
+            else { startMuseSession() }
+            return
+        }
         if !account.signedIn { usingCode = false; authorize = true }
         else if !canStart { setup = true }
         else if shareConsent { startSession() }
         else { share = true }
+    }
+
+    private func startMuseSession() {
+        guard reconnect == nil, !muse.active else { return }
+        problem = ""
+        reconnect = Task { @MainActor in
+            defer { reconnect = nil }
+            await muse.start(model)
+            if !muse.active { problem = muse.message }
+        }
     }
 
     private func startSession() {
@@ -155,7 +189,7 @@ struct GlideHome: View {
                         Button { settings = true } label: {
                             Image(systemName:"gearshape").font(.title3).padding(12)
                         }.accessibilityLabel("Settings")
-                        .padding(.top,14).disabled(live.active || account.busy || reconnect != nil)
+                        .padding(.top,14).disabled(live.active || muse.active || account.busy || reconnect != nil)
                     }
                 Spacer(minLength:compact ? 12 : 30)
                 let d = min(orbSize,geo.size.width*0.46,geo.size.height*(compact ? 0.15 : 0.25))
@@ -212,6 +246,7 @@ struct GlideHome: View {
                 Spacer(minLength:compact ? 16 : 40)
                 Button {
                     if let reconnect { reconnect.cancel() }
+                    else if muse.active { muse.stop() }
                     else if live.active { live.stop() }
                     else if account.busy { login?.cancel() }
                     else { beginSharing() }
@@ -280,7 +315,7 @@ struct GlideHome: View {
             }.presentationDetents([.medium,.large])
         }
         .sheet(isPresented:$settings) {
-            SkydiveSettings(model:model,account:account,diagnostics:live.diagnostics)
+            SkydiveSettings(model:model,account:account,diagnostics:live.diagnostics,muse:muse)
                 .onDisappear { if !account.signedIn { problem = "" } }
         }
         .sheet(isPresented:$setup) {
@@ -325,7 +360,7 @@ struct GlideHome: View {
         .onChange(of:phase) { _, phase in
             if phase == .background { reconnect?.cancel(); live.background(true) }
             if phase == .active { account.restoreIfNeeded(); live.background(false) }
-            model.sceneChanged(isBackground:phase == .background, streamingAudio:live.streaming)
+            model.sceneChanged(isBackground:phase == .background, streamingAudio:live.streaming || muse.active)
             if phase == .active { handleShortcut() }
         }
     }
@@ -335,7 +370,9 @@ private struct SkydiveSettings: View {
     let model: ProbeModel
     let account: GlideAccount
     let diagnostics: GlideDiagnostics
+    @Bindable var muse: MuseSession
     @Environment(\.dismiss) private var dismiss
+    @AppStorage("skydive.brain") private var brain = "chatgpt"
     @AppStorage("skydive.shareConsent.v2") private var consent = false
     @AppStorage("launch.disabled") private var launchDisabled = false
     @AppStorage("launch.alarmRoutine") private var alarmRoutine = false
@@ -366,6 +403,17 @@ private struct SkydiveSettings: View {
         NavigationStack {
             Form {
                 Section {
+                    Picker("Assistant", selection: $brain) {
+                        Text("ChatGPT").tag("chatgpt")
+                        Text("Muse").tag("muse")
+                    }
+                    if brain == "muse" {
+                        NavigationLink {
+                            MuseSetupView(muse: muse)
+                        } label: {
+                            Label("Muse setup", systemImage: "link")
+                        }
+                    }
                     Button { destination = .phone } label: {
                         Label("Phone control",systemImage:"iphone")
                     }
