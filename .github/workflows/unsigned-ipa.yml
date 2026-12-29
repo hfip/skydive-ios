@@ -61,22 +61,23 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
+          BUNDLE_ID: ${{ github.event.inputs.bundle_id || 'com.example.skydive' }}
         run: |
           set -euo pipefail
           TAG="unsigned-ipa-${GITHUB_RUN_NUMBER}"
-          NOTES="$(cat <<EOF
-Unsigned Skydive IPA for on-device signing (Feather / Esign).
-
-- Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-- Commit: ${GITHUB_SHA}
-- Bundle ID: ${{ github.event.inputs.bundle_id || 'com.example.skydive' }}
-- This IPA is **not signed** and cannot be installed until you re-sign it.
-- Download \`Host.entitlements\` and \`Tunnel.entitlements\` with the IPA. Both need \`packet-tunnel-provider\`.
-- No Apple team ID is baked in.
-
-See Docs/unsigned-ipa.md in this repository.
-EOF
-)"
+          NOTES_FILE="$(mktemp)"
+          {
+            echo "Unsigned Skydive IPA for on-device signing (Feather / Esign)."
+            echo
+            echo "- Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "- Commit: ${GITHUB_SHA}"
+            echo "- Bundle ID: ${BUNDLE_ID}"
+            echo "- This IPA is not signed and cannot be installed until you re-sign it."
+            echo "- Download Host.entitlements and Tunnel.entitlements with the IPA. Both need packet-tunnel-provider."
+            echo "- No Apple team ID is baked in."
+            echo
+            echo "See Docs/unsigned-ipa.md in this repository."
+          } > "$NOTES_FILE"
           ASSETS=(
             .build/unsigned-ipa/skydive-unsigned.ipa
             .build/unsigned-ipa/Host.entitlements
@@ -87,16 +88,16 @@ EOF
           )
           gh release create "$TAG" "${ASSETS[@]}" \
             --title "Unsigned IPA ${TAG}" \
-            --notes "$NOTES" \
+            --notes-file "$NOTES_FILE" \
             --prerelease \
             --target "$GITHUB_SHA"
           if gh release view nightly >/dev/null 2>&1; then
             gh release upload nightly "${ASSETS[@]}" --clobber
-            gh release edit nightly --title "Unsigned IPA nightly" --notes "$NOTES" --prerelease
+            gh release edit nightly --title "Unsigned IPA nightly" --notes-file "$NOTES_FILE" --prerelease
           else
             gh release create nightly "${ASSETS[@]}" \
               --title "Unsigned IPA nightly" \
-              --notes "$NOTES" \
+              --notes-file "$NOTES_FILE" \
               --prerelease \
               --target "$GITHUB_SHA"
           fi
