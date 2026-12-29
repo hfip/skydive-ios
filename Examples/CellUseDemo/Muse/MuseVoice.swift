@@ -36,7 +36,8 @@ enum MuseVoiceNote {
         pcm16k.withUnsafeBytes { wav.append(contentsOf: $0) }
         #else
         for sample in pcm16k { le16(UInt16(bitPattern: sample)) }
-                // Only the node ID (and optional session ID) need JSON escaping. Base64 without line wraps is already JSON string-safe.
+        #endif
+        // Only the node ID (and optional session ID) need JSON escaping. Base64 without line wraps is already JSON string-safe.
         guard let node = try? JSONEncoder().encode(nodeId) else { return Data() }
         let encodedSession: Data? = if let sessionId, !sessionId.isEmpty {
             try? JSONEncoder().encode(sessionId)

@@ -209,7 +209,8 @@ final class MuseBridge: ObservableObject {
                 let sid = MuseVMSelector.sessionId(for: vm)
                 return "\(sid.prefix(8))\(vm.isDefault ? "(default)" : "")\(sid == current.preferred_vm_id ? "(preferred)" : "")"
             }
-                        guard let selected = MuseVMSelector.select(from: vms, preferred: current.preferred_vm_id) else {
+            #endif
+            guard let selected = MuseVMSelector.select(from: vms, preferred: current.preferred_vm_id) else {
                 status = String(localized: "Cannot connect to the Muse VM (retrying soon)")
                 connected = false
                 try? await Task.sleep(for: .seconds(backoff))
@@ -578,7 +579,8 @@ final class ActiveNoiseSession {
             #if DEBUG
             // The edge says why it refused the upgrade in Proxy-Status (no credentials in it).
             museHandshakeProxyStatus = String(((task.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Proxy-Status") ?? "-").prefix(600))
-                        if status == 401 { return .authRejected }
+            #endif
+            if status == 401 { return .authRejected }
             if status == 403 { return .forbidden }
             return .closed("handshake: \(status.map { "HTTP \($0) " } ?? "")\(error.localizedDescription)")
         }
