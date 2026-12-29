@@ -73,6 +73,8 @@ open CellUseDemo.xcodeproj
 
 The [build script](Scripts/build-macos.sh) fetches the pinned dependencies, builds the Rust bridge, generates the Xcode project, compiles an unsigned device build, and runs the Swift package tests. Select the **CellUseDemo** scheme and your iPhone in Xcode. Choose **Product → Run** to sign and install **Skydive**.
 
+If you only have an iPhone, download the unsigned IPA from the [nightly GitHub prerelease](https://github.com/hfip/skydive-ios/releases/tag/nightly) and re-sign it on device. See [unsigned IPA](Docs/unsigned-ipa.md).
+
 ## Opening apps
 
 Try “Open Spotify”, “Open Clock” or “Open Apple Maps”. Skydive keeps one app-service connection per paired session and handles launches alongside screenshot capture. It doesn’t terminate running apps or pass arguments. If the app service is unavailable, Skydive can still use Home or Search. Check the destination since a successful request doesn’t guarantee the app came to the front.
