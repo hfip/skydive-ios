@@ -305,6 +305,8 @@ final class MuseBLEPeripheral: NSObject, ObservableObject {
 extension MuseBLEPeripheral: CBPeripheralManagerDelegate {
     nonisolated func peripheralManagerDidUpdateState(_ peripheral: CBPeripheralManager) {
         let state = peripheral.state
+        // Delegate queue is .main; these CoreBluetooth objects never leave it.
+        nonisolated(unsafe) let peripheral = peripheral
         MainActor.assumeIsolated {
             guard self.manager === peripheral else { return }
             switch state {
@@ -340,6 +342,8 @@ extension MuseBLEPeripheral: CBPeripheralManagerDelegate {
 
     nonisolated func peripheralManager(_ peripheral: CBPeripheralManager, didAdd service: CBService, error: Error?) {
         let errText = error?.localizedDescription
+        // Delegate queue is .main; these CoreBluetooth objects never leave it.
+        nonisolated(unsafe) let peripheral = peripheral
         MainActor.assumeIsolated {
             guard self.manager === peripheral else { return }
             if let errText {
@@ -355,6 +359,8 @@ extension MuseBLEPeripheral: CBPeripheralManagerDelegate {
 
     nonisolated func peripheralManagerDidStartAdvertising(_ peripheral: CBPeripheralManager, error: Error?) {
         let errText = error?.localizedDescription
+        // Delegate queue is .main; these CoreBluetooth objects never leave it.
+        nonisolated(unsafe) let peripheral = peripheral
         MainActor.assumeIsolated {
             guard self.manager === peripheral else { return }
             if let errText {
@@ -371,6 +377,9 @@ extension MuseBLEPeripheral: CBPeripheralManagerDelegate {
     }
 
     nonisolated func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didSubscribeTo characteristic: CBCharacteristic) {
+        // Delegate queue is .main; these CoreBluetooth objects never leave it.
+        nonisolated(unsafe) let peripheral = peripheral
+        nonisolated(unsafe) let central = central
         MainActor.assumeIsolated {
             guard self.manager === peripheral else { return }
             if let existing = self.subscribedCentral, existing.identifier != central.identifier { return }
@@ -384,6 +393,9 @@ extension MuseBLEPeripheral: CBPeripheralManagerDelegate {
     }
 
     nonisolated func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didUnsubscribeFrom characteristic: CBCharacteristic) {
+        // Delegate queue is .main; these CoreBluetooth objects never leave it.
+        nonisolated(unsafe) let peripheral = peripheral
+        nonisolated(unsafe) let central = central
         MainActor.assumeIsolated {
             guard self.manager === peripheral else { return }
             guard self.subscribedCentral?.identifier == central.identifier else { return }
@@ -403,6 +415,9 @@ extension MuseBLEPeripheral: CBPeripheralManagerDelegate {
     }
 
     nonisolated func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveRead request: CBATTRequest) {
+        // Delegate queue is .main; these CoreBluetooth objects never leave it.
+        nonisolated(unsafe) let peripheral = peripheral
+        nonisolated(unsafe) let request = request
         MainActor.assumeIsolated {
             guard self.manager === peripheral else { return }
             guard request.characteristic.uuid == self.txUUID else {
@@ -423,6 +438,9 @@ extension MuseBLEPeripheral: CBPeripheralManagerDelegate {
     }
 
     nonisolated func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveWrite requests: [CBATTRequest]) {
+        // Delegate queue is .main; these CoreBluetooth objects never leave it.
+        nonisolated(unsafe) let peripheral = peripheral
+        nonisolated(unsafe) let requests = requests
         MainActor.assumeIsolated {
             guard self.manager === peripheral, !requests.isEmpty else { return }
             guard let sub = self.subscribedCentral else {
@@ -458,6 +476,8 @@ extension MuseBLEPeripheral: CBPeripheralManagerDelegate {
     }
 
     nonisolated func peripheralManagerIsReady(toUpdateSubscribers peripheral: CBPeripheralManager) {
+        // Delegate queue is .main; these CoreBluetooth objects never leave it.
+        nonisolated(unsafe) let peripheral = peripheral
         MainActor.assumeIsolated {
             guard self.manager === peripheral else { return }
             self.drainTX()
